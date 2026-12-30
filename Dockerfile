@@ -29,6 +29,9 @@ ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 # Single mount point: ingest, originals, thumbnails, and DB default under /data/
 ENV DATA_DIR=/data
+# Return freed memory to the OS. Rendering PDF pages makes large native allocations,
+# and glibc otherwise raises its trim threshold and keeps them after they are freed.
+ENV MALLOC_TRIM_THRESHOLD_=131072
 
 COPY --from=builder --chown=bun:bun /app/public ./public
 
