@@ -72,16 +72,22 @@ export async function renderPdfPageWithNativeBinding(
   const dpi = options?.dpi ?? DEFAULT_RENDER_DPI;
   const scale = dpi / PDF_POINTS_PER_INCH;
   const document = await pdf(filePath, { scale });
-  const pageNumber = pageIndex + 1;
 
-  if (document.length > 0 && pageNumber > document.length) {
-    throw new Error(
-      `PDF page ${pageNumber} is out of range (document has ${document.length} pages)`,
-    );
+  try {
+    const pageNumber = pageIndex + 1;
+
+    if (document.length > 0 && pageNumber > document.length) {
+      throw new Error(
+        `PDF page ${pageNumber} is out of range (document has ${document.length} pages)`,
+      );
+    }
+
+    const pageBuffer = await document.getPage(pageNumber);
+    return Buffer.from(pageBuffer);
+  } finally {
+    // pdf-to-img keeps the parsed PDF in memory until it is destroyed.
+    await document.destroy();
   }
-
-  const pageBuffer = await document.getPage(pageNumber);
-  return Buffer.from(pageBuffer);
 }
 
 function getNativeXberg(): XbergNativeModule {
